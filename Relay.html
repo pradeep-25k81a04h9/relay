@@ -1,0 +1,253 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Relay · Incident intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f9;color:#162636;font:14px/1.5 Arial,sans-serif}header{background:white;border-bottom:1px solid #dee5ea}nav,main{width:min(1260px,93%);margin:auto}nav,.row,.line,button,.brand{display:flex;align-items:center;gap:10px}nav{height:72px;gap:24px}.brand{font-size:24px;font-weight:750;letter-spacing:-1px;margin-right:26px}.brand svg{width:34px;height:34px}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #dbe2e7;background:white;border-radius:8px;padding:9px 14px;min-width:0}button{cursor:pointer;font-weight:600;justify-content:center}button:hover,tr[data-id]:hover,.warn:hover{background:#edf6f6}nav button{border:none;border-radius:0;height:100%;color:#607082;padding:0 5px}nav .on{color:#007c74;box-shadow:inset 0 -3px #008c82}.push{margin-left:auto}.avatar,.ico{display:grid;place-items:center;background:#d8efed;color:#00736a;height:35px;width:35px;border-radius:50%;font-weight:bold}.line{justify-content:space-between}.primary{background:#007e74;color:white;border-color:#007e74}.primary:hover{background:#00635d}svg{width:18px;height:18px;flex:none}main{padding:32px 0 60px}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}h3{font-size:15px}p,small,.muted{color:#657687}small{font-size:12px}.grid,.split,.pair{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:22px 0}.split{grid-template-columns:1.9fr 1fr}.pair{grid-template-columns:1fr 1fr}.card,dialog{background:white;border:1px solid #dde4e9;border-radius:14px;box-shadow:0 2px 3px #192a3a04;overflow:hidden;min-width:0}.pad,.head,.metric{padding:19px 22px}.metric{position:relative}.metric strong{font-size:32px;display:block;margin:7px 0 0}.metric svg.spark{position:absolute;width:40%;height:42px;right:16px;bottom:22px}.ico{border-radius:9px;height:30px;width:30px}.head{border-bottom:1px solid #e5eaee}.link{border:none;padding:4px;color:#00796f;font-size:13px}.tag{display:inline-flex;align-items:center;gap:6px;border-radius:6px;background:#eef2f6;padding:4px 8px;font-size:12px;font-weight:600;white-space:nowrap}.red,.P1{background:#ffebea;color:#c33839}.amber,.P2{background:#fff3de;color:#a35c05}.green,.Resolved{background:#e3f7ef;color:#067356}.blue,.P3{background:#eaf1ff;color:#365eb4}.map{background:radial-gradient(#dae3e8 .85px,transparent 1px) 0 0/15px 15px;padding:26px 22px;min-height:205px;display:flex;flex-direction:column;justify-content:center;gap:22px}.node{flex:1;display:block;text-align:left;box-shadow:0 3px 6px #15354609;border-top:3px solid #f2a334;padding:14px;overflow-wrap:anywhere}.node:first-child{border-top-color:#e95357}.node:last-child{border-top-color:#6388df}.node b{display:block;margin:9px 0 2px}.edge{height:2px;background:#99abba;width:9%;position:relative}.edge:after{content:'›';position:absolute;right:-2px;top:-17px;font-size:21px;color:#8298aa}.warn{border:0;border-bottom:1px solid #edf0f2;width:100%;justify-content:flex-start;padding:16px 21px;text-align:left;border-radius:0;gap:13px}.warn small{display:block;font-weight:400;margin-top:3px}.warn .ico{flex:none}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}td,th{padding:15px 21px;border-bottom:1px solid #edf0f2}th{font-size:12px;color:#677785;background:#fafbfc;font-weight:500}tr[data-id]{cursor:pointer}td:nth-child(2){font-weight:bold}input,textarea,select{padding:8px 11px;max-width:100%}input[type=search]{width:210px}dialog{width:min(680px,96%);max-height:92dvh;padding:0;overflow:auto;color:inherit}dialog::backdrop{background:#10233669}dialog .head{position:sticky;top:0;background:white;z-index:2}dialog h3{margin:19px 0 8px}.box{padding:14px;border-radius:9px;margin:9px 0;overflow-wrap:anywhere;background:#f3f6f8}.box.amber{background:#fff5e3}.box.green{background:#e7f8f2}label{display:grid;gap:5px;color:#536679;font-size:13px}form .pair{gap:12px;margin:13px 0}.wrap{flex-wrap:wrap}.dot{width:7px;height:7px;background:currentColor;border-radius:50%}.mini{font-size:12px;padding:6px 9px}button:disabled{opacity:.5;cursor:default}#message{color:#a34418}details{margin:12px 0}summary{cursor:pointer;font-weight:bold}
+@media(max-width:920px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}nav{gap:12px}.brand{margin-right:0}.avatar{display:none}}
+@media(max-width:640px){nav{flex-wrap:wrap;height:auto;padding-top:12px}nav button{height:44px;order:4;font-size:13px}nav .push{order:1;height:auto}main{padding-top:20px}.grid,.split,.pair{gap:9px;margin:14px 0}.metric,.head,.pad{padding:13px}.metric svg.spark{width:32%;bottom:42px;right:9px}.metric .row{font-size:12px;gap:5px}.metric small{font-size:11px}.map{padding:17px 8px}.node{font-size:12px;padding:8px}.edge{width:5%}.node small{font-size:10px}h1{font-size:24px}.pair{grid-template-columns:1fr}.head .row{flex-wrap:wrap}input[type=search]{width:150px}.brand{font-size:21px}}
+:root{color-scheme:dark;--bg:#080b13;--card:#101521;--edge:#252d40;--muted:#9ca9bf;--accent:#b6adff}
+body{background:radial-gradient(ellipse at 45% 10%,#17193566,transparent 63%),var(--bg);color:#f1f4ff;font:14px/1.52 "Segoe UI",Arial,sans-serif;min-height:100vh}
+nav,main{width:min(1380px,92%)}header,dialog .head{background:#0b0f19;border-color:var(--edge)}nav{height:70px}nav button{background:none}nav .on{box-shadow:inset 0 -2px #a395ff;color:#c6bfff}.brand{letter-spacing:-1px;font-size:26px}.brand svg{filter:drop-shadow(0 0 9px #9382ff55)}main{padding-top:26px}h1{font-size:29px}h2{letter-spacing:-.45px}small,p,.muted,label,nav button,th{color:var(--muted)}input,select,textarea,button{border-color:#30394e;background:#181f30;transition:.2s}button:active{transform:scale(.96)}button:hover,.warn:hover,tr[data-id]:hover{background:#202943;border-color:#4e5975}.primary{background:#b0a4ff;border:1px solid #c9bfff;color:#100e25;box-shadow:0 3px 22px #9382ff16}.primary:hover{background:#cec7ff}.link{background:transparent;color:var(--accent)}.card,dialog{background:var(--card);border-color:var(--edge);box-shadow:0 10px 36px #0001}.head,th,td,.warn{border-color:var(--edge)}th{background:#131928}.warn{background:transparent}.head{padding:16px 20px}.box{background:#192136}.tag,.ico{color:#b7c1d7;background:#242d41}.red,.P1{color:#ff878e;background:#39212e}.amber,.P2,.box.amber{color:#ffc579;background:#322820}.green,.Resolved,.box.green{color:#64e0c3;background:#10312f}.blue,.P3{color:#9fbfff;background:#1b2a4a}.box small{color:inherit}.avatar{background:#242543;color:#c6c1ff}.grid{gap:14px;margin:16px 0}.metric{padding:15px 19px}.metric strong{margin:5px 0 0;font-size:30px}.metric .ico{width:26px;height:26px}.metric svg.spark{bottom:24px}.metric:hover{border-color:#464669}.split{grid-template-columns:minmax(0,2.3fr) minmax(305px,1fr);gap:16px;margin:0;align-items:start}td{padding:14px}td:first-child{padding-left:18px}td:nth-child(2){white-space:normal;min-width:200px}.warn{padding:18px}dialog{width:min(760px,96%)}dialog::backdrop{background:#030713ac;backdrop-filter:blur(6px)}dialog[open],.appear{animation:appear .32s ease-out}.hero{margin:20px 0 0;background:radial-gradient(ellipse at 72% 60%,#252356 0%,#131931 36%,transparent 70%),linear-gradient(112deg,#15182d,#0b1020);display:grid;grid-template-columns:36% 64%;position:relative;border-color:#353654;min-height:342px}.copy{padding:30px;align-self:center;z-index:1}.copy h2{font-size:clamp(24px,2.25vw,34px);line-height:1.14;letter-spacing:-1px;margin:18px 0 12px}.copy p{margin:10px 0 22px;color:#b4bed4}.eyebrow{font:600 11px/1.5 Consolas,monospace;letter-spacing:1.45px;text-transform:uppercase;color:#a7a5d6}.stage{display:flex;align-items:center;position:relative;min-width:0}.scene{width:100%;height:auto;display:block;max-height:420px;touch-action:pan-y;cursor:grab;user-select:none}.scene:active{cursor:grabbing}.scene text{font-family:"Segoe UI",Arial}.stagebar{position:absolute;top:12px;left:12px;right:18px;z-index:1}.stagebar select{background:#11162bba}.glint{animation:stream 2.6s linear infinite;stroke-dasharray:6 115}.beacon{animation:pulse 2.8s ease-in-out infinite;transform-origin:center;transform-box:fill-box}.packet{animation:stream 7s linear infinite;stroke-dasharray:2 22}.stack{transition:opacity .4s;cursor:pointer}.stack:hover{filter:brightness(1.25)}#sound{border:1px solid #30394e;border-radius:9px;width:36px;height:36px}.tray{background:linear-gradient(115deg,#1b1d36,#101625);border:1px solid #383858;border-radius:12px;padding:15px;margin-top:14px}.tray h3{margin:0}.steps{display:flex;gap:7px;margin:12px 0}.steps span{flex:1;padding:7px;border-radius:6px;text-align:center;background:#262c46;color:#c4cbed;font-size:12px}.steps .working{background:#413677;animation:pulse 1s infinite}.steps .done{background:#123930;color:#7ee3cb}#advice{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}#advice:not(:empty){padding-top:12px}.danger{color:#ff858d}#message{color:#ffc173}.statuslight{width:7px;height:7px;background:currentColor;box-shadow:0 0 10px currentColor;border-radius:50%}.tiny{font-size:12px;color:var(--muted)}#log{width:100%;font:13px/1.6 Consolas,monospace;resize:vertical}button:focus-visible,select:focus-visible{outline:2px solid #b6adff}summary{color:#c3bbff}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}}@keyframes stream{to{stroke-dashoffset:-242}}@keyframes pulse{50%{opacity:.48}}@media(max-width:1120px){.split{grid-template-columns:1fr}.hero{grid-template-columns:40% 60%}.copy{padding:22px}.metric svg.spark{width:30%}.stagebar{top:8px}}@media(max-width:920px){.hero{display:flex;flex-direction:column}.copy{width:100%;padding:22px 22px 0}.copy h2{margin:12px 0}.copy p{margin-bottom:14px}.stage{padding-top:22px}.stagebar{top:9px;left:22px}.metric svg.spark{width:40%}nav{gap:12px}}@media(max-width:640px){nav{height:auto;gap:7px}nav #sound{order:2}.brand{font-size:21px}.copy h2{font-size:24px}.hero{margin-top:12px}.stage{padding-top:38px}.grid{gap:8px}.metric{padding:11px}.metric svg.spark{bottom:34px;width:32%}.metric .row{font-size:12px}.stagebar .eyebrow{font-size:9px}h1{font-size:24px}.copy{padding:16px}.copy button{font-size:12px;padding:9px}.steps span{padding:5px 2px;font-size:11px}.head{padding:12px}.head h2{font-size:16px}.tray{padding:12px}.avatar{display:none}nav button{height:38px}.split{gap:12px}main{padding-top:16px}.tag{font-size:11px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+<header><nav><div class="brand"><svg viewBox="0 0 36 36" fill="none" stroke="#b5a9ff" stroke-width="4" stroke-linejoin="round"><path d="M2 12 18 3 34 12 18 21Z M3 19 18 28 33 19 M3 26 18 35 33 26"/></svg>Relay</div><button onclick="go(0)">Command center</button><button onclick="go(1)">Incidents</button><button onclick="go(2)">Learning</button><button class="push tag green" onclick="settings()" id="mode">Local sandbox</button><button id="sound" onclick="mute()"></button><span class="avatar">PA</span></nav></header>
+<main></main><dialog id="modal"></dialog>
+<script>
+const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const paths=['M12 3 2 21H22Z M12 10v4m0 3v.1','M3 12h5l3-9 4 18 3-9h4','M2 5a16 16 0 0 1 16 16 M2 11a10 10 0 0 1 10 10 M3 18v2','M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z M8 12l3 3 5-6','M3 5Q12-1 21 5V19Q12 25 3 19Z M3 5Q12 11 21 5 M3 12Q12 18 21 12','M8 4 1 12 8 20 M16 4 23 12 16 20','M2 4h20v14H2Z M8 22h8m-4-4v4','M12 4v16M4 12h16','M5 5l14 14M5 19 19 5']
+const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
+const day=86400000, fields={version:'Software version',config:'Configuration',env:'Environment',deps:'Dependencies',condition:'Failure condition'}, online=location.protocol.startsWith('http')
+const patterns=[['Database latency','PostgreSQL','Checkout requests timing out','Connection pool exhausted','API gateway','Checkout'],['Queue backlog','Order worker','Order processing delayed','Workers at capacity','Orders API','Fulfilment'],['Cache misses','Redis','Product pages loading slowly','Cache eviction spike','Catalog API','Storefront'],['Token expiry','Auth API','Sign-in requests rejected','Expired signing key','Gateway','Login']]
+function seed(){
+let list=[]
+for(let [i,times] of [[0,[.01,.2,.4,.8,1,2,3,8,11]],[1,[.03,.5,2,5,9]],[2,[.08,1,4,10]],[3,[.13,9,11]]]){
+let [problem,service,title,condition,b,c]=patterns[i]
+times.forEach((t,k)=>list.push({problem,service,title,condition,chain:[service,b,c],version:k===1?'14.2':'16.1',config:'standard',env:'Production',deps:b,source:['Alert','Log','Ticket','Deployment'][i],severity:['P1','P2','P2','P3'][i],time:Date.now()-t*day,minutes:k?12+3*k+i*6:0,attempts:k?[...(k===2?[{fix:'Restart service',ok:false}]:[]),{fix:k===1?'Revert deployment':['Increase pool capacity','Add workers','Warm cache','Rotate signing key'][i],ok:true}]:[],status:k?'Resolved':'Open'}))}
+return list.sort((a,b)=>b.time-a.time).map((x,i)=>({...x,id:1042-i}))
+}
+let cache
+try{cache=window.localStorage;cache.setItem('relay-check','1');cache.removeItem('relay-check')}catch{cache={getItem:()=>null,setItem:()=>{}};document.querySelector('#mode').textContent='Session only'}
+let data=JSON.parse(cache.getItem('relay-v1')||'null')||seed(),page=0,selected=data[0].id,remote=false
+const save=()=>cache.setItem('relay-v1',JSON.stringify(data)),find=id=>data.find(x=>x.id===id),tag=t=>'<span class="tag '+t+'">'+t+'</span>',group=(a,f)=>{let m=new Map;for(let x of a){let k=f(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return [...m].sort((a,b)=>b[1].length-a[1].length)}
+save()
+function trends(){return group(data,x=>x.problem).map(([name,a])=>{let count=n=>a.filter(x=>Math.floor((Date.now()-x.time)/day/7)===n).length;return {name,id:a[0].id,now:count(0),old:count(1)}}).filter(o=>o.now>=2&&o.now>o.old).sort((a,b)=>b.now-b.old-a.now+a.old)}
+function metric(i,title,n,sub,items){
+let color=['#de545b','#4975d1','#d68b15','#008779'][i],a=Array.from({length:14},(_,j)=>items.filter(x=>Math.floor((Date.now()-x.time)/day)===13-j).length),points=a.map((v,j)=>j*8+','+(36-v*31/Math.max(1,...a))).join(' ')
+return `<div class="card metric"><div class="row muted"><span class="ico ${['red','blue','amber','green'][i]}">${icon(i)}</span>${title}</div><strong>${n}</strong><small>${sub}</small><svg class="spark" viewBox="0 0 104 42"><defs><linearGradient id="g${i}" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".23"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#g${i})" points="0,42 ${points} 104,42"/><polyline points="${points}" fill="none" stroke="${color}" stroke-width="2"/></svg></div>`}
+function go(p,q=''){clearTimeout(timer);phase=-1;page=p;document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',i===p))
+let open=data.filter(x=>x.status==='Open'),warnings=trends(),verified=data.filter(x=>x.attempts.some(a=>a.ok)),critical=open.filter(x=>x.severity==='P1')
+$('main').innerHTML=`<div class="line wrap"><div><h1>${['Incident command center','Incident memory','Organizational learning'][p]}</h1><p>${['Trace failures, compare past fixes and verify recovery.','Search incidents, causes, services and attempted fixes.','Evidence from recorded incidents and recovery attempts.'][p]}</p></div><div class="row"><button onclick="importLogs()">${icon(1)} Analyze logs</button><button class="primary" onclick="create()">${icon(7)} New incident</button></div></div>`+
+(p===0?hero()+`<div class="grid">${metric(0,'Critical incidents',critical.length,'Open P1 incidents',critical)+metric(1,'Open incidents',open.length,'Across all services',open)+metric(2,'Early warnings',warnings.length,'Rising patterns',data.filter(x=>warnings.some(w=>w.name===x.problem)))+metric(3,'Verified fixes',verified.length,'Incidents with a fix',verified)}</div>
+`:'')+
+(p===2?learning():`${p?'':'<div class="split">'}<section class="card" style="margin-top:${p?20:0}px"><div class="head line wrap"><h2>${p?'All incidents':'Recent incidents'}</h2><div class="row"><input type="search" placeholder="Search incidents…" value="${esc(q)}" oninput="rows()" id="query"><select aria-label="Status" onchange="rows()" id="filter"><option>All statuses</option><option>Open</option><option>Resolved</option></select>${p?'':'<button class="link" onclick="go(1)">View all →</button>'}</div></div><div class="scroll"><table><thead><tr>${['Incident ID','Incident','Service','Severity','Status','Reported',''].map(t=>'<th>'+t+'</th>').join('')}</tr></thead><tbody></tbody></table></div></section>${p?'':`<section class="card"><div class="head line"><h2>Early warnings</h2><span class="tag amber">7d vs prior 7d</span></div>${warnings.map(w=>`<button class="warn" onclick="go(1,find(${w.id}).problem)"><span class="ico amber">${icon(1)}</span><div>${esc(w.name)}<small>${w.now} incidents · previously ${w.old}</small></div><span class="push tag amber">↑ ${w.now-w.old}</span></button>`).join('')||'<p class="pad">No rising patterns detected.</p>'}</section></div>`}`)+ '<p style="margin-top:18px"><small>Sandbox · Includes sample records · Trend lines show daily incident counts over 14 days.</small></p>'
+if(!p)graph();if(p!==2)rows()}
+function rows(){let a=data.filter(x=>($('#filter').selectedIndex===0||x.status===$('#filter').value)&&('INC-'+x.id+' '+JSON.stringify(Object.values(x))).toLowerCase().includes($('#query').value.toLowerCase()))
+$('tbody').innerHTML=a.slice(0,page?Infinity:6).map(x=>`<tr data-id="${x.id}" onclick="detail(${x.id})"><td><button class="link">INC-${x.id}</button></td><td>${esc(x.title)}</td><td>${esc(x.service)}</td><td>${tag(x.severity)}</td><td>${tag(x.status)}</td><td class="muted">${new Date(x.time).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</td><td>›</td></tr>`).join('')||'<tr><td colspan="7">No matching incidents</td></tr>'}
+function learning(){
+let fixes=group(data.flatMap(x=>x.attempts),a=>a.fix).map(([k,a])=>[k,a.filter(t=>t.ok).length,a.length]).sort((a,b)=>b[1]/b[2]-a[1]/a[2])
+let problems=group(data,x=>x.problem)
+return '<div class="pair">'+Object.entries({'Recurring problems':problems.map(([k,a])=>[k,a.length]),'Affected services':group(data.flatMap(x=>[...new Set(x.chain)]),s=>s).map(([k,a])=>[k,a.length]),'Verified success by fix':fixes.map(([k,n,m])=>[k,n+'/'+m+' · '+Math.round(n/m*100)+'%']),'Engineering time':problems.map(([k,a])=>[k,a.reduce((s,x)=>s+x.minutes,0)]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v+' min']),'Knowledge gaps · no verified fix for this context':group(data.filter(x=>!data.some(y=>matches(x,y)&&!diff(x,y).length&&y.attempts.some(a=>a.ok))),x=>x.problem).map(([k,a])=>[k,a.length])}).map(([title,a])=>`<section class="card pad"><h2>${title}</h2>${a.map(([k,v])=>`<div class="line box"><b>${esc(k)}</b>${v}</div>`).join('')||'<p>No gaps found</p>'}</section>`).join('')+'</div>'}
+const matches=(x,y)=>x.problem===y.problem&&x.service===y.service,diff=(x,y)=>Object.keys(fields).filter(k=>!x[k]||x[k]!==y[k]||/^(unknown|n\/a|none specified|\?)$/i.test(x[k]))
+function show(title,html){$('#modal').innerHTML=`<div class="head line"><h2>${esc(title)}</h2><button aria-label="Close" onclick="$('#modal').close()">${icon(8)}</button></div><div class="pad">${html}<p id="message" role="status"></p></div>`;if(!$('#modal').open)$('#modal').showModal();$('#modal').scrollTop=0}
+const input=(k,t,v='')=>`<label>${t}<input required pattern=".*\\S.*" name="${k}" maxlength="160" value="${esc(v)}"></label>`
+function create(id){let x=id===-1?draft:find(id)||{}
+show('New incident',`<form onsubmit="add(event)">${input('title','Incident title',x.title)}<div class="pair">${input('service','Origin service',x.service)}${input('problem','Problem pattern',x.problem)}<label>Severity<select name="severity"><option>P1</option><option>P2</option><option>P3</option></select></label><label>Source<select name="source">${['Ticket','Log','Alert','Configuration','Deployment'].map(s=>'<option '+(s===x.source?'selected':'')+'>'+s+'</option>').join('')}</select></label>${Object.entries(fields).map(([k,t])=>input(k,t,x[k])).join('')}<label>Downstream services, up to two<input name="chain" placeholder="API, Checkout" value="${esc(x.chain?.slice(1).join(', '))}"></label></div><label>Evidence or suspected cause<textarea name="note" maxlength="1500">${esc(x.note)}</textarea></label><br><button class="primary">Save and investigate</button></form>`)}
+function add(e){e.preventDefault();let x=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));x.chain=[x.service,...x.chain.split(',').map(s=>s.trim()).filter(Boolean).slice(0,2)];selected=data[0].id+1;data.unshift({...x,id:selected,time:Date.now(),minutes:0,status:'Open',attempts:[]});save();go(0);detail(selected)}
+function candidates(x){
+let related=data.filter(y=>matches(x,y)),attempts=related.flatMap(y=>y.attempts.map(a=>({...a,y})))
+return group(attempts,a=>a.fix.toLowerCase()).map(([k,a])=>{
+let best=a.find(t=>t.ok&&!diff(x,t.y).length)||a.find(t=>t.ok)||a[0],changes=diff(x,best.y),failed=a.filter(t=>!t.ok),blocked=failed.some(t=>!diff(x,t.y).length)||!best.ok||changes.length>0
+return {fix:best.fix,changes,failed,blocked,y:best.y}})}
+function detail(id){
+let x=find(id),related=data.filter(y=>x!==y&&(y.problem===x.problem||y.chain.some(s=>x.chain.includes(s)))),cs=candidates(x)
+show('INC-'+id+' · '+x.title,`<div class="row wrap">${tag(x.severity)}${tag(x.status)} ${esc(x.source)} · ${esc(x.chain.join(' → '))}<button class="link push" onclick="create(${id})">Create similar</button></div>
+<h3>${esc(x.problem)}</h3><p>${esc(x.condition)} · ${esc([x.note,x.cause].filter(Boolean).join(' · '))}</p>
+<details><summary>Environment and related incidents (${related.length})</summary>${Object.entries(fields).map(([k,t])=>'<p>'+t+' · '+esc(x[k])+'</p>').join('')}${related.map(y=>`<button class="link" onclick="detail(${y.id})">INC-${y.id} · ${esc(y.title)}</button>`).join('')}</details>
+${memoryPanel(x)}
+${x.problem==='Database latency'?`<button style="margin-top:12px" onclick="capacityLab(${id})">Simulate database load →</button>`:''}
+<div class="line wrap"><button class="link" onclick="report(${id})">↓ Export incident report</button><button class="link" onclick="selected=${id};$('#modal').close();go(0);window.scrollTo(0,0)">Open 3D map →</button></div>
+<h3>Fix safety review</h3><p>Compared against the same service and problem across five context fields.</p>
+${cs.map((c,i)=>`<div class="box ${c.blocked?'amber':'green'}"><div class="line wrap"><b>${esc(c.fix)}</b><small>${c.blocked?'Blocked':'5/5 match'} · INC-${c.y.id}</small></div>${c.changes.map(k=>'<div>'+fields[k]+' · '+esc(c.y[k])+' → '+esc(x[k])+' (changed or unknown)</div>').join('')}${c.failed.length?'Failed on '+c.failed.map(a=>'INC-'+a.y.id).join(', '):''}${!c.blocked&&x.status==='Open'&&allowed.includes(c.fix)?`<button class="mini" style="margin-top:8px" onclick="plan(${id},${i})">Review recovery plan →</button>`:''}</div>`).join('')||'<div class="box">No verified history. Investigate manually and record an outcome.</div>'}
+<h3>Outcome history · ${x.minutes} engineering minutes</h3>${x.attempts.map(a=>`<div class="box">${esc(a.fix)} · ${a.ok?'Verified':'Unsuccessful'} · ${esc(a.note||x.condition)}</div>`).join('')||'<p>No attempts yet.</p>'}
+${x.snapshot?'<button onclick="rollback('+id+')">Roll back sandbox change</button>':''}
+${x.status==='Open'?`<details><summary>Record a manual attempt</summary><form onsubmit="record(event,${id})"><div class="pair">${input('fix','Fix attempted')}${input('cause','Root cause')}<label>Engineering minutes<input type="number" name="minutes" min="0" max="100000" required></label><label>Outcome<select name="result"><option>Failed</option><option>Verified</option></select></label></div>${input('note','Verification evidence')}<br><button>Save outcome</button></form></details>`:''}`)}
+function record(e,id){e.preventDefault();let a=Object.fromEntries(new FormData(e.target)),x=find(id);x.cause=a.cause;x.minutes+=+a.minutes;a.ok=a.result==='Verified';a.fix=a.fix.trim();x.attempts.push(a);if(a.ok)x.status='Resolved';update(id)}
+const allowed=['Increase pool capacity','Add workers','Warm cache','Rotate signing key']
+function plan(id,i){let x=find(id),c=candidates(x)[i];if(!c||c.blocked||!allowed.includes(c.fix)||x.status!=='Open')return
+let unit=['pool slots','workers','warm entries','key generation'][allowed.indexOf(c.fix)]
+show('Recovery plan · INC-'+id,`<h2>${c.fix}</h2><p>${esc(x.service)} · Local simulation only</p><div class="box green">Open incident · 5/5 fields match · No matching failed attempt · Approved action type</div><ol><li>Snapshot the simulated service state.</li><li>Change ${unit} from 2 to 4.</li><li>Verify that the new value meets the simulated requirement of 3.</li></ol><p>Rollback restores the snapshot to 2 and reopens the incident. An unsuccessful check restores it automatically.</p><br><label style="display:block"><input id="fail" type="checkbox"> Simulate a failed health check</label><br><button class="primary" onclick="run(${id},${i},this)">Approve and run in sandbox</button>`)}
+async function api(path,body){let r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok){let error=await r.json().catch(()=>({}));throw Error(typeof error.detail==='string'?error.detail:'Request failed. Check server configuration and try again.')};return r.json()}
+async function run(id,i,b){let x=find(id),c=candidates(x)[i];if(!c||c.blocked||x.status!=='Open'||!allowed.includes(c.fix))return
+b.disabled=true;let fail=$('#fail').checked
+try{
+let result=online?await api('execute',{incident:x,history:data,fix:c.fix,approved:true,fail}):{value:4,required:fail?5:3}
+x.value=result.value;let ok=x.value>=result.required
+if(ok){x.snapshot=2;x.status='Resolved'}else x.value=2
+x.attempts.push({fix:c.fix,ok,note:'Sandbox check '+result.value+' / '+result.required+(ok?' passed':' failed, restored 2')});update(id)
+}catch(e){$('#message').textContent=e.message;b.disabled=false}}
+function rollback(id){let x=find(id);if(!x.snapshot)return;x.value=x.snapshot;delete x.snapshot;x.status='Open';let a=x.attempts[x.attempts.length-1];a.ok=false;a.note+=' · Rolled back to 2';update(id)}
+function update(id){save();go(page);detail(id)}
+function settings(){show('Workspace connections','<h3>Local sandbox</h3><p>Records stay in this browser when local storage is available. All changes affect simulated services only.</p><h3>Hindsight</h3><p>'+(remote?'Configured. Clicking Run Hindsight analysis sends this case and up to 12 related records to your configured Hindsight server. Use sanitized data.':'Start the included FastAPI server with HINDSIGHT_API_URL configured to enable memory and reflection.')+'</p>')}
+let yaw=.63,phase=-1,timer,sound=cache.getItem('relay-audio')!=='off',ctxAudio
+function tone(n=560){
+ if(!sound)return
+ try{
+ ctxAudio??=new AudioContext()
+ if(ctxAudio.state==='suspended')ctxAudio.resume()
+ const o=ctxAudio.createOscillator(),g=ctxAudio.createGain(),t=ctxAudio.currentTime
+ o.frequency.setValueAtTime(n,t);o.frequency.exponentialRampToValueAtTime(n*1.36,t+.065)
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.034,t+.007);g.gain.exponentialRampToValueAtTime(.0001,t+.11)
+ o.connect(g);g.connect(ctxAudio.destination);o.start();o.stop(t+.12)
+ }catch{}
+}
+function audioButton(){
+ let b=$('#sound')
+ b.title=sound?'Mute click sounds':'Enable click sounds'
+ b.setAttribute('aria-label',b.title)
+ b.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M3 9h4l5-5v16l-5-5H3z '+(sound?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6m0-6-6 6')+'"/></svg>'
+}
+function mute(){sound=!sound;cache.setItem('relay-audio',sound?'on':'off');audioButton()}
+document.addEventListener('click',e=>{if(e.target.closest('button,summary,tr[data-id]'))tone()},true)
+audioButton()
+function hero(){
+ let x=find(selected),a=data.filter(y=>matches(y,x)&&x.id!==y.id),blocked=candidates(x).filter(c=>c.blocked)
+ return `<section class="hero card appear"><div class="copy"><div class="row wrap">${tag(x.severity)} <span class="eyebrow">INC-${x.id}</span><span class="tag ${x.status}"><span class="statuslight"></span>${x.status}</span></div>
+ <h2>${esc(x.title)}</h2><p id="caption">${esc(x.condition)} at ${esc(x.service)}. ${a.length} similar incidents found. ${blocked.length} fixes blocked by safety checks.</p>
+ <div class="row wrap"><button class="primary" onclick="detail(${x.id})">Investigate →</button><button onclick="replay()" id="play">▷ &nbsp; Replay failure</button></div></div>
+ <div class="stage"><div class="line stagebar"><span class="eyebrow">3D service map · Drag to rotate</span><select class="mini" aria-label="Select incident" onchange="selected=+this.value;go(0)">${data.map(y=>`<option value="${y.id}" ${selected===y.id?'selected':''}>INC-${y.id}</option>`).join('')}</select></div><div style="width:100%" id="graph"></div></div></section>`
+}
+function replay(){
+ if(phase>=0){go(0);return}
+ let x=find(selected),i=0
+ function step(){
+ if(i===x.chain.length){go(0);return}
+ phase=i
+ $('#play').textContent='■ Stop replay'
+ $('#caption').textContent=(i+1)+' / '+x.chain.length+'  ·  '+x.chain[i]+' — '+effect(x,i)
+ tone(390+i*135);graph();i++;timer=setTimeout(step,2350)
+ }
+ step()
+}
+function effect(x,i){return i===0?x.problem:i===x.chain.length-1?x.title:x.problem==='Database latency'?'API requests time out':'Downstream service affected'}
+function graph(){
+ let x=find(selected),n=x.chain.length,
+ centers=n===3?[[144,205],[410,158],[676,205]]:n===2?[[230,190],[590,190]]:[[410,180]],
+ colors=x.status==='Resolved'?Array(3).fill('#4bedbd'):['#ff667f','#ffbb62','#98a3ff'],
+ content='',links='',grid='',defs=''
+ for(let i=-20;i<30;i++)for(let sign of [-1,1])grid+=`<path d="M0 ${i*34}l820 ${sign*360}" stroke="#7584ea" opacity=".115"/>`
+ centers.forEach(([cx,cy],i)=>{
+ const c=colors[i],active=phase<0||i<=phase
+ defs+=`<radialGradient id="fog${i}"><stop stop-color="${c}" stop-opacity=".37"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`
+ if(i){
+ let [u,v]=centers[i-1],path=`M${u} ${v} C${u+145} ${v+64} ${cx-145} ${cy-64} ${cx} ${cy}`
+ links+=`<g opacity="${active?1:.18}"><path d="${path}" stroke="${colors[i-1]}" stroke-width="10" opacity=".13"/><path d="${path}" stroke="${colors[i-1]}" stroke-width="2"/><path class="glint" d="${path}" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`
+ }
+ let a=Math.cos(yaw),b=Math.sin(yaw),p=(u,v,z)=>[(a*u-b*v).toFixed(2),((b*u+a*v)*.44-z).toFixed(2)].join(',')
+ function tile(r,z,h,top,left,right,edge){
+ let face=(pts,color)=>`<polygon points="${pts.join(' ')}" stroke="${edge}" stroke-width=".9" fill="${color}"/>`
+ return face([p(-r,r,z),p(r,r,z),p(r,r,z+h),p(-r,r,z+h)],left)+face([p(r,r,z),p(r,-r,z),p(r,-r,z+h),p(r,r,z+h)],right)+face([p(-r,-r,z+h),p(r,-r,z+h),p(r,r,z+h),p(-r,r,z+h)],top)
+ }
+ let stack=tile(65,0,10,'#25294c','#1b1b39','#11142b','#575581')+tile(60,11,3,'#292c51',c,c,c)+tile(58,14,8,'#242a4a','#20203c','#12142e','#60628c')
+ if(i===0){
+ defs+=`<linearGradient id="drum"><stop stop-color="#35385a"/><stop offset=".25" stop-color="#595b87"/><stop offset=".62" stop-color="#252949"/><stop offset="1" stop-color="#171932"/></linearGradient>`
+ for(let j=0;j<3;j++){
+ let y=-45-j*24
+ stack+=`<path d="M-45 ${y}v18a45 18 0 0 0 90 0v-18Z" fill="url(#drum)" stroke="#78769d"/><ellipse cy="${y}" rx="45" ry="18" fill="#3b3f6b" stroke="${c}" stroke-width="2"/><circle cx="-24" cy="${y+22}" r="2.4" fill="${c}"/>`
+ }
+ stack+=`<ellipse cy="-93" rx="35" ry="13" fill="#222746" stroke="#8e93b6"/><ellipse cy="-93" rx="20" ry="7" fill="${c}" opacity=".7"/>`
+ }else{
+ let layers=i===1?3:2
+ for(let j=0;j<layers;j++){
+ let z=28+j*22
+ stack+=tile(42,z,3,c,c,c,c)+tile(44,z+3,15,'#4b507c','#30365b','#191c39','#747bac')
+ for(let k=0;k<3;k++)stack+=`<circle cx="${p(-34+k*8,44,z+10).split(',')[0]}" cy="${p(-34+k*8,44,z+10).split(',')[1]}" r="2" fill="${c}"/>`
+ stack+=`<polyline points="${p(44,-33,z+10)} ${p(44,28,z+10)}" stroke="${c}" stroke-width="2.5"/>`
+ }
+ stack+=tile(25,28+layers*22,3,'#1e2240','#2d3652','#161732',c)+tile(15,32+layers*22,2,c,c,c,c)
+ }
+ content+=`<g class="stack" transform="translate(${cx} ${cy})" opacity="${active?1:.24}" onclick="serviceInfo(${i})"><title>${esc(x.chain[i])}</title><ellipse class="beacon" rx="144" ry="78" fill="url(#fog${i})"/>${stack}<path d="M0 44v15" stroke="${c}"/><circle cy="60" r="3" fill="${c}"/><rect x="-112" y="68" width="224" height="59" rx="12" fill="#101528" stroke="#41496d"/><text text-anchor="middle" fill="#f4f5ff" font-weight="600" y="92" font-size="18">${esc(x.chain[i].slice(0,22))}</text><text y="113" text-anchor="middle" font-size="14" fill="${c}">${esc((i===0?x.problem:i===n-1?'User impact':x.problem==='Database latency'?'API timeout':'Dependency').slice(0,26))}</text></g>`
+ })
+ $('#graph').innerHTML=`<svg class="scene" viewBox="0 0 820 360" role="img" aria-label="${esc(x.chain.join(' then '))}"><defs>${defs}<linearGradient id="fade" x2="0" y2="1"><stop stop-color="black"/><stop offset=".52" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="floor"><rect width="820" height="360" fill="url(#fade)"/></mask></defs><g mask="url(#floor)">${grid}</g><g fill="none">${links}</g>${content}</svg>`
+ let el=$('#graph')
+ el.onpointerdown=e=>{if(e.button!==0)return;let start=e.clientX,orig=yaw
+ el.onpointermove=ev=>{if(Math.abs(ev.clientX-start)<4)return;el.setPointerCapture(ev.pointerId);yaw=Math.max(.16,Math.min(1.4,orig+(ev.clientX-start)/160));graph()}
+ el.onpointerup=el.onpointercancel=()=>el.onpointermove=null
+ el.onpointerleave=ev=>{if(!el.hasPointerCapture(ev.pointerId))el.onpointermove=null}
+ }
+}
+function serviceInfo(i){let x=find(selected),s=x.chain[i];show(s,`<p>${esc(effect(x,i))}</p><h3>Incidents involving this service</h3>${data.filter(y=>y.chain.includes(s)).map(y=>`<button class="warn" onclick="detail(${y.id})">${tag(y.severity)} INC-${y.id} · ${esc(y.title)}</button>`).join('')}`)}
+
+const exampleLog=`10:12:03 ERROR PostgreSQL Connection pool exhausted version=16.1 config=standard env=Production
+10:12:04 ERROR API gateway timeout upstream=PostgreSQL
+10:12:07 ERROR Checkout HTTP 504 orders unavailable`
+function importLogs(){
+ show('Analyze logs',`<p>Paste plain text or open a local file. Common secrets are masked during analysis. Remove sensitive data before continuing.</p><div class="line wrap" style="margin:14px 0"><input aria-label="Load text file" type="file" accept=".txt,.log,.json,.csv" onchange="loadLog(this)"><button class="link" onclick="$('#log').value=exampleLog">Use checkout example</button></div><textarea id="log" rows="8" maxlength="100000" placeholder="Paste logs here…"></textarea><div class="line wrap"><small>Local analysis · 100 KB limit</small><button class="primary" onclick="parseLog()">Analyze locally →</button></div><div id="parsed"></div>`)
+}
+async function loadLog(b){let f=b.files[0];if(!f)return;if(f.size>100000){$('#message').textContent='Choose a file under 100 KB.';return}$('#log').value=await f.text();$('#parsed').innerHTML='';$('#message').textContent=''}
+function scrub(t){return t.replace(/(?:hsk_|sk-)[\w-]+|Bearer\s+\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,'[masked]').replace(/(["']?(?:password|token|api[_-]?key|secret|authorization)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,]+)/gi,'$1[masked]')}
+let draft
+function extractLog(raw){
+ let t=scrub(raw),lines=t.split(/\r?\n/).filter(s=>s.trim()),errors=lines.filter(s=>/\b(error|fatal|panic|exception|5\d\d)\b/i.test(s))
+ let signals=[/connection pool exhausted|too many connections|database latency/i,/queue backlog|workers at capacity/i,/cache miss|cache eviction/i,/token expiry|expired signing key/i]
+ let k=signals.findIndex(r=>r.test(t)),[problem,service,title,condition,b,c]=patterns[k]||[]
+ let value=key=>t.match(new RegExp('\\b'+key+'[=:]\\s*([a-z0-9_.-]+)','i'))?.[1]||''
+ let chain=[service,b,c].filter(s=>s&&t.toLowerCase().includes(s.toLowerCase()))
+ return {lines:lines.length,errors:errors.length,signal:k>=0?signals[k].exec(t)[0]:'Unclassified',x:{title:title||lines[0]?.slice(0,120),source:'Log',problem:problem||'',service:chain.includes(service)?service:value('service'),condition:condition&&t.toLowerCase().includes(condition.toLowerCase())?condition:'',version:value('version'),config:value('config'),env:value('env'),deps:value('deps')||(chain.includes(b)?b:''),chain:[service,...chain.filter(s=>s!==service)],note:t.slice(0,1500)}}
+}
+function parseLog(){
+ let t=$('#log').value;if(!t.trim()){$('#message').textContent='Add a log or choose the example.';return}
+ let r=extractLog(t);draft=r.x;$('#log').value=scrub(t);$('#message').textContent=''
+ $('#parsed').innerHTML=`<div class="tray"><div class="eyebrow">${r.lines} lines · ${r.errors} error lines</div><h3>${esc(r.signal)}</h3><p>${esc(draft.chain.filter(Boolean).join(' → ')||'No known service chain detected')}</p><p>${data.filter(y=>matches(y,draft)).length} related records · Pattern-based suggestions. Check all fields before saving.</p><br><button onclick="create(-1)">Review incident →</button></div>`
+ $('#parsed').scrollIntoView({block:'nearest'})
+}
+function memoryPanel(x){
+ let a=data.filter(y=>y!==x&&matches(x,y)),cs=candidates(x),safe=cs.find(c=>!c.blocked)
+ return `<section class="tray"><div class="line wrap"><h3>Memory comparison</h3><span class="tag blue">Local evidence</span></div>
+ <div class="pair"><div><small>WITHOUT HISTORY</small><p>${esc(x.condition)}. No previous outcome available to guide a fix.</p></div><div><small>WITH HISTORY · ${a.length} RELATED</small><p>${esc(safe?'Previously successful in matching conditions — '+safe.fix:'No compatible success found. Investigate manually.')}</p></div></div>
+ ${remote?`<button class="primary" onclick="reflectIncident(${x.id},this)">Run Hindsight analysis →</button><div class="steps"><span>1 · Retain</span><span>2 · Recall</span><span>3 · Reflect</span></div><small>Sends this case and up to 12 related records to Hindsight. Check data first. Uses Cloud credits.</small>`:'<small>Offline mode · Launch Start-Windows.bat and connect for live Hindsight analysis.</small>'}
+ <div id="advice">${esc(x.analysis||'')}</div></section>`
+}
+async function reflectIncident(id,b){
+ let x=find(id),history=data.filter(y=>y!==x&&(y.problem===x.problem||y.chain.some(s=>x.chain.includes(s)))).sort((a,b)=>Number(matches(b,x))-Number(matches(a,x))).slice(0,12)
+ let el=$('#advice'),steps=[...document.querySelectorAll('.steps span')]
+ let clean=y=>{let {analysis,...rest}=y;return JSON.parse(JSON.stringify(rest,(k,v)=>typeof v==='string'?scrub(v):v))}
+ let body={incident:clean(x),history:history.map(clean)}
+ let i=0,outputs=[]
+ b.disabled=true
+ try{
+ for(let op of ['retain','recall','reflect']){
+ steps[i].className='working'
+ el.innerText=outputs.join('\n\n')+'\n'+['Saving case evidence…','Looking up related facts…','Comparing causes and previous outcomes…'][i]
+ let r=await api('memory/'+op,body)
+ steps[i].className='done';steps[i].textContent='✓ '+op
+ outputs.push(i===0?'Retain accepted · '+r.count+' records':i===1?'Recalled facts\n'+(r.facts.join('\n')||'No results yet. Indexing can take time. Retry shortly.'):'Hindsight assessment · advisory only\n'+r.answer)
+ tone(550+i*140);i++
+ }
+ x.analysis=new Date().toLocaleString()+' · Cloud analysis at time of request\n'+outputs.join('\n\n')
+ save();el.innerText=x.analysis
+ }catch(e){el.innerText=outputs.join('\n\n')+'\n'+e.message;if(steps[i])steps[i].className='danger'}
+ finally{b.disabled=false}
+}
+function report(id){
+ let x=find(id),text=['# INC-'+id+' · '+x.title,'Status — '+x.status+' · '+x.severity,'Reported — '+new Date(x.time).toISOString(),'Recorded chain — '+x.chain.join(' → '),'Pattern — '+x.problem,...Object.keys(fields).map(k=>fields[k]+' — '+x[k]),'Evidence — '+(x.note||x.cause||'No notes'),'## Compatibility',...candidates(x).map(c=>'- '+c.fix+' / '+(c.blocked?'Blocked':'Matched')+' / INC-'+c.y.id+' / '+c.changes.join(', ')+' / Failed cases '+c.failed.map(a=>a.y.id).join(', ')),'## Attempts',...x.attempts.map(a=>'- '+a.fix+' / '+(a.ok?'Verified':'Unsuccessful')+' / '+(a.note||'')),'## Cloud analysis',x.analysis||'No cloud results saved','Includes sandbox data. Verify any recommendation independently.'].join('\n\n')
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([scrub(text)],{type:'text/markdown'}));a.download='Relay-INC-'+id+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function capacityLab(id){
+ const controls=[['rate','Database requests / second',180,1,2000],['hold','Average hold time (ms)',150,1,2000],['slots','Current pool size',20,1,300],['limit','Available database slots',40,1,300]]
+ show('Connection pool simulator',`<p>Explore a hypothetical workload for INC-${id}. Change the numbers to compare adding connections with reducing how long requests hold them.</p><div class="pair">${controls.map(([k,label,v,min,max])=>`<label>${label}<input type="number" min="${min}" max="${max}" value="${v}" id="${k}" oninput="displayLoad()"></label>`).join('')}</div><div id="loadResult"></div><br><small>Illustrative steady-state model using Little’s law and a chosen 80% target. Assumes one connection per request. It excludes traffic bursts, lock contention and queuing. No live metrics or configuration changes.</small><br><br><button class="primary" onclick="detail(${id})">Back to investigation</button>`)
+ displayLoad()
+}
+function capacity(r,h,s,l){
+ let demand=r*h/1000,target=Math.ceil(r*h/800),available=Math.min(s,l)
+ return {demand,target,available,ratio:demand/available,hold:Math.floor(800*available/r),fits:target<=l}
+}
+function displayLoad(){
+ let fields=['rate','hold','slots','limit'].map(k=>$('#'+k))
+ if(fields.some(f=>!f.value||!f.checkValidity())){$('#loadResult').textContent='Enter positive whole numbers within the field limits.';return}
+ let [r,h,s,l]=fields.map(f=>+f.value),m=capacity(r,h,s,l)
+ $('#loadResult').innerHTML=`<div class="tray"><span class="eyebrow">Estimated demand · ${Math.round(100*m.ratio)}% of capacity</span><h2>${m.demand.toFixed(1)} concurrent requests / ${m.available} usable slots</h2><div style="height:10px;margin:12px 0;background:#31384b;border-radius:8px;overflow:hidden"><div style="height:100%;background:${m.ratio>.8?'#ff986d':'#54dabc'};width:${Math.min(100,m.ratio*100)}%"></div></div><p>${r} × ${h} ms ÷ 1,000 = ${m.demand.toFixed(1)} average connections needed.</p></div>
+ <div class="box ${m.fits?'green':'amber'}">${m.fits?(m.target<=s?'The current pool meets the target. Investigate other causes before resizing.':'A pool of '+m.target+' fits within the '+l+' available slots. Validate under load first.'):'Capacity warning. The target needs '+m.target+' slots, above the database budget of '+l+'. Adding connections alone cannot meet the target.'}</div>
+ <p>With ${m.available} usable slots, the 80% target allows up to ${m.hold} ms average hold time or ${Math.floor(800*m.available/h)} requests per second at the current hold time.</p>`
+}
+
+go(0)
+if(online)fetch('/config').then(r=>r.json()).then(r=>{remote=r.enabled;if(remote){$('#mode').textContent=r.checked?'Bank verified · relay-demo':'Hindsight configured';if($('#modal').open&&$('#modal h2').textContent.startsWith('INC-'))detail(+$('#modal h2').textContent.split(' ')[0].slice(4))}}).catch(()=>{})
+</script></html>

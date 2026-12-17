@@ -1,45 +1,109 @@
-# Relay | Incident intelligence
+# Relay 2.0
 
-**Windows quick start** — Extract the ZIP, run Start-Windows.bat with Python 3.11+ installed, paste a private Hindsight Cloud key and choose Connect. The first run downloads dependencies. Relay checks access and creates relay-demo on a missing-bank response if permitted. Close the terminal to stop. Keep the original ZIP for submission.
+**Would you reuse last week’s fix for today’s checkout outage?** Relay helps an engineer answer that question by comparing incident history, checking what changed and showing which fixes already failed. Hindsight Cloud can retrieve related evidence and suggest what to investigate next.
 
-**Live demo** — Look for Bank verified, open Investigate, then click Run Hindsight analysis. This sends related incident details to Hindsight and can use credits. Wait for the completion message and recalled facts. Bank verification alone only tests bank access. The offline demo works independently.
+[Quick start](#quick-start) · [Demo walkthrough](DEMO.md) · [Architecture](#architecture) · [Tests](#tests)
 
-**Pitch** — A checkout outage resembles last week's incident. Should the engineer reuse the same fix? Relay connects past incidents, checks whether their environments still match and flags previously failed attempts before an engineer approves a simulated change.
+![Relay dashboard showing a PostgreSQL connection failure affecting the API gateway and checkout, with two fixes blocked](./RELAY.png)
 
-## New in Relay 2.0
-- Drag the map, click a service to inspect its history, or use Replay failure. Toggle sound from the top navigation.
-- Choose Analyze logs, Use checkout example, Analyze locally, Review incident, then Save and investigate. Unknown values must be confirmed manually. Logs are kept locally until you run cloud analysis.
-- Use Simulate database load and lower available slots from 40 to 25. At 180 requests/s and 150 ms, average demand is 27 connections. The 80% target needs 34 slots, so 25 cannot suffice. This is an illustrative estimate.
-- Compare local history with model advice. Retain, recall and reflect show independent completion states. Export a Markdown report after the investigation.
-- If older sample records are present, use a fresh browser profile for the example. A new browser profile does not clear the remote bank.
+## Quick start
 
-## Try the demo
-Open Relay.html in Chrome or Edge. No installation or keys are needed. Browser storage keeps the sample data and edits for that origin. The file and server versions have separate storage. Use a fresh browser profile for a clean demo.
+[Download the source ZIP](https://github.com/pradeep-25k81a04h9/relay/archive/refs/heads/main.zip) and extract it, or clone this repository.
 
-1. Select Investigate on INC-1042. Compare the older deployment fix with the failed restart and the matching pool capacity fix.
-2. Choose Review recovery plan, then approve. Roll back to reopen the incident. The reverted action is now treated as unsuccessful and blocked.
-3. Open INC-1041 and simulate a failed health check to see automatic restoration.
-4. Use Create similar on INC-1040 and change the version to 18 to demonstrate incompatibility. Record a manual attempt with verification evidence.
-5. Open Learning to compare time, repeated service impact, missing evidence and success rates.
+| Mode | How to start | What you can try |
+| --- | --- | --- |
+| Offline | Open `Relay.html` in Chrome or Edge. No installation or key needed. | Sample incidents, log analysis, service map, local safety checks, recovery simulation and report export |
+| Hindsight Cloud on Windows | Install Python 3.11+ with pip and Tkinter. Run `Start-Windows.bat` and enter a private Cloud key in the masked prompt. Choose **Connect**. | All local features plus live Retain, Recall and Reflect requests |
+| Other platforms | Follow the [manual setup](#manual-setup) below. | Local FastAPI server with optional Hindsight access |
 
-## Optional FastAPI and Hindsight
-Use Python 3.11 or newer. On Windows with the Python launcher, double-click Start-Windows.bat after extracting the folder. The first run requires internet for Python packages. If the browser opens before startup finishes, refresh. Paste a fresh Cloud key at the masked prompt, then press Enter. The launcher sets the endpoint to https://api.hindsight.ai and the bank to relay-demo for this process. The launcher does not write your key to disk. Choose Offline demo for local mode. Close the server with Ctrl+C after the demo.
+The Windows launcher installs dependencies on the first run, checks access to the `relay-demo` bank and opens the browser. It tries to create a missing bank if your account allows it. The launcher keeps the key in memory. Close the terminal to stop the server.
 
-For manual startup only, set HINDSIGHT_API_URL, HINDSIGHT_API_KEY and HINDSIGHT_BANK in your environment before starting the server.
+## Try the checkout incident
 
-Manual startup from an activated virtual environment on any platform:
+1. Select **INC-1042**. Choose **Replay failure** to follow the recorded chain from PostgreSQL through the API gateway to checkout. Drag the map to rotate it or click a service to see related incidents.
+2. Click **Investigate**. Compare the local evidence under **Memory comparison** and **Fix safety review**. In the original sample, a restart failed in matching conditions and a deployment rollback succeeded on a different version. Only the pool increase qualifies for review.
+3. If connected, choose **Run Hindsight analysis**. Look for completion of all three steps and inspect the returned facts and assessment. **Bank verified** confirms bank access only. If recall returns no facts, allow time for indexing before retrying.
+4. Choose **Review recovery plan**, select **Simulate a failed health check** and approve the sandbox run. Relay restores the previous simulated value and records the failed attempt. The same fix is now blocked under matching conditions. Run the Cloud analysis again to retain the updated outcome.
+5. Export the incident report or open **Learning** to review recurring problems, engineering time, recorded outcomes and gaps in verified fixes.
+
+For a successful trial, use a different open sample such as **INC-1041** and leave the failure checkbox clear. You can roll back a successful action to reopen the incident. Relay treats the reverted attempt as unsuccessful.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Sample cases or reviewed logs"] --> B["Relay in the browser"]
+    B <--> C["Local incident history"]
+    B --> D["Local compatibility checks"]
+    D --> E["Engineer reviews the plan"]
+    E -->|Offline approval| F["Sandbox simulation"]
+    F -->|Record outcome| C
+    E -->|Server approval| G["FastAPI validates submitted plan"]
+    G -->|Allowed| F
+    B -->|Run Hindsight analysis| H["FastAPI memory routes"]
+    H --> I["Hindsight Cloud"]
+    I -->|Facts and advice| H
+    H -->|Display results| B
+```
+
+The browser compares fixes for the same service and problem. It checks software version, configuration, environment, dependencies and failure condition. Missing evidence or a matching failure blocks a trial. In server mode, FastAPI also checks the submitted context, approval and action before returning simulation values. Offline mode runs locally. Cloud advice cannot execute an action.
+
+### Hindsight integration
+
+| Relay route | What happens |
+| --- | --- |
+| `POST /memory/retain` | Stores the current incident and up to 12 related records, including attempted fixes and outcomes. |
+| `POST /memory/recall` | Queries by service, problem, condition and version. Displays up to five facts. |
+| `POST /memory/reflect` | Requests an assessment of possible causes, previous failures and verification steps. |
+
+See [the FastAPI implementation](server.py), [the connection checks](launch.py) and [the Hindsight project](https://github.com/vectorize-io/hindsight).
+
+## More experiments
+
+- **Log analysis**. Choose **Analyze logs**, load the checkout example, analyze it locally and review the proposed fields before saving. The parser recognises four pattern families and simple `key=value` data. Confirm missing context manually.
+- **Compatibility**. Open **INC-1040**, choose **Create similar** and change the version to 18. Inspect the mismatch and record a manual attempt with evidence if appropriate.
+- **Database load**. In **INC-1042**, select **Simulate database load**. At 180 requests per second and 150 ms per connection, average demand is 27 slots. An 80% utilisation target needs 34 slots. Lowering the available budget from 40 to 25 shows why increasing the pool alone may fail. This estimate is independent of the sandbox simulation.
+- **Early warnings**. Relay flags a pattern when it appears at least twice in the last seven days and more often than in the preceding seven days.
+
+## Manual setup
+
+From the repository root, activate a Python 3.11+ virtual environment and install dependencies.
 
 ```sh
 python -m pip install -r requirements.txt
+```
+
+Run `python launch.py` for the interactive Cloud prompt or offline option. Alternatively, configure these process environment variables before starting Uvicorn directly.
+
+| Variable | Value |
+| --- | --- |
+| `HINDSIGHT_API_URL` | `https://api.hindsight.ai` for Cloud. Leave unset to disable remote memory. |
+| `HINDSIGHT_API_KEY` | Your private Hindsight Cloud key with access to the selected bank. |
+| `HINDSIGHT_BANK` | Defaults to `relay-demo`. Choose a separate bank for independent datasets. |
+
+```sh
 python -m uvicorn server:app --host 127.0.0.1 --port 8000
 ```
 
-Open http://127.0.0.1:8000 and select an incident. Run Hindsight analysis sends the current case and up to 12 related records to Hindsight for retention, recall and model-generated advice. Use sanitized examples only. Click again after editing outcomes to refresh memory. Document IDs use local incident numbers, so use separate banks per demo profile. Remote retention is independent of browser storage. Manual startup checks only for a configured URL. Advice cannot execute actions.
+Open [Relay on localhost](http://127.0.0.1:8000). Direct Uvicorn startup checks whether a URL is configured. The interactive launcher performs the bank access check.
 
-## Scope
-This is a single-user prototype. Source labels and failure chains are reviewed manually. Log analysis uses four pattern families and extracts simple key=value fields. Redaction is best effort. Review and sanitize data before import. The map is an interactive projected 3D illustration of up to three services. Replay uses illustrative timing. The load simulator estimates average demand, independent of the sandbox execution rules. Related incidents share a problem or service. The graph counts identical ordered chains and does not infer causality. Warnings require two or more occurrences and an increase over the previous seven days. Exact text matches drive the compatibility rules. Knowledge gaps mean missing verified outcomes in a matching context. Manual verification is self-reported. Sample and simulated outcomes count in the learning metrics.
+## Tests
 
-The four allowlisted actions change a numeric simulation in browser state. The server checks submitted evidence and approval but trusts the client. Keep it on loopback. No production access, live telemetry, authenticated approver identity, shared database or infrastructure commands are included.
+Run these commands in the repository root with the Python dependencies installed. The last check requires Node.js 18+.
 
-## Checks
-Run python test_server.py for API and mocked memory tests. Run node test-ui.cjs for browser-independent JavaScript checks.
+```sh
+python test_connection.py
+python test_server.py
+node test-ui.cjs
+```
+
+These checks cover connection handling, API requests, approval rules, log parsing, map generation, capacity calculations and rollback. They use mocked Cloud responses. Use the live walkthrough above to verify a real bank.
+
+## Data and limitations
+
+- Use sanitized examples. Review logs before import because automatic masking can miss secrets. Running Cloud analysis sends records to Hindsight and may consume credits. Keep credentials out of commits, screenshots and recordings.
+- Browser storage is specific to the origin. Opening the HTML file and running the server use separate histories. A fresh browser profile resets local samples without clearing Cloud data. Document IDs use local incident numbers.
+- The 3D view shows up to three services in a recorded sequence. Replay timing is illustrative. Manual outcomes are self-reported, and learning metrics include sample and simulated outcomes.
+- This single-user prototype changes numeric values in the browser. It has no production infrastructure access or live monitoring feed. The server trusts client-supplied history and has no authenticated approver identity. Bind it to loopback only.
+
+[MIT License](LICENSE)

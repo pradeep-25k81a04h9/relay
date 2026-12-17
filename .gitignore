@@ -1,0 +1,23 @@
+# Python build and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local environments and credentials
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local logs, reports and editor files
+*.log
+Relay-INC-*.md
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

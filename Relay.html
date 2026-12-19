@@ -58,7 +58,7 @@ let best=a.find(t=>t.ok&&!diff(x,t.y).length)||a.find(t=>t.ok)||a[0],changes=dif
 return {fix:best.fix,changes,failed,blocked,y:best.y}})}
 function detail(id){
 let x=find(id),related=data.filter(y=>x!==y&&(y.problem===x.problem||y.chain.some(s=>x.chain.includes(s)))),cs=candidates(x)
-show('INC-'+id+' · '+x.title,`<div class="row wrap">${tag(x.severity)}${tag(x.status)} ${esc(x.source)} · ${esc(x.chain.join(' → '))}<button class="link push" onclick="create(${id})">Create similar</button><button onclick="askRelay(${id})">✦ Ask Grok</button></div>
+show('INC-'+id+' · '+x.title,`<div class="row wrap">${tag(x.severity)}${tag(x.status)} ${esc(x.source)} · ${esc(x.chain.join(' → '))}<button class="link push" onclick="create(${id})">Create similar</button><button onclick="askRelay(${id})">✦ Ask Relay</button></div>
 <h3>${esc(x.problem)}</h3><p>${esc(x.condition)} · ${esc([x.note,x.cause].filter(Boolean).join(' · '))}</p>
 <details><summary>Environment and related incidents (${related.length})</summary>${Object.entries(fields).map(([k,t])=>'<p>'+t+' · '+esc(x[k])+'</p>').join('')}${related.map(y=>`<button class="link" onclick="detail(${y.id})">INC-${y.id} · ${esc(y.title)}</button>`).join('')}</details>
 ${memoryPanel(x)}
@@ -249,8 +249,8 @@ function displayLoad(){
 }
 
 go(0)
-let chatReady=false
-if(online)fetch('/config').then(r=>r.json()).then(r=>{chatReady=!!r.chat;remote=r.enabled;if(remote){$('#mode').textContent=r.checked?'Bank verified · relay-demo':'Hindsight configured';if($('#modal').open&&$('#modal h2').textContent.startsWith('INC-'))detail(+$('#modal h2').textContent.split(' ')[0].slice(4))}}).catch(()=>{})
+let chatReady=false,chatProvider=""
+if(online)fetch('/config').then(r=>r.json()).then(r=>{chatReady=!!r.chat;chatProvider=r.provider||"";remote=r.enabled;if(remote){$('#mode').textContent=r.checked?'Bank verified · relay-demo':'Hindsight configured';if($('#modal').open&&$('#modal h2').textContent.startsWith('INC-'))detail(+$('#modal h2').textContent.split(' ')[0].slice(4))}}).catch(()=>{})
 </script>
 <style>
 #askRelay{position:fixed;right:22px;bottom:20px;background:#c0b5ff;color:#17132e;border:1px solid #dcd5ff;box-shadow:0 6px 28px #0007;border-radius:28px;padding:13px 20px;font-weight:bold;z-index:6}
@@ -273,15 +273,15 @@ if(online)fetch('/config').then(r=>r.json()).then(r=>{chatReady=!!r.chat;remote=
 #assistant .suggest{display:block;margin:7px 0;color:#c5baff;text-align:left}
 #assistant button:disabled{opacity:.5}
 </style>
-<button id="askRelay" onclick="askRelay()">✦ Ask Grok</button>
-<dialog id="assistant" aria-label="Ask Grok">
-<div class="top line"><div><b>✦ Ask Grok</b><br><small id="chatMode"></small></div><div class="row"><button id="resetChat" onclick="clearChat()">Clear</button><button aria-label="Close chat" onclick="$('#assistant').close()">✕</button></div></div>
+<button id="askRelay" onclick="askRelay()">✦ Ask Relay</button>
+<dialog id="assistant" aria-label="Ask Relay">
+<div class="top line"><div><b>✦ Ask Relay</b><br><small id="chatMode"></small></div><div class="row"><button id="resetChat" onclick="clearChat()">Clear</button><button aria-label="Close chat" onclick="$('#assistant').close()">✕</button></div></div>
 <div id="turns" role="log" aria-live="polite"></div>
 <form onsubmit="sendChat(event)">
 <label class="row"><input type="checkbox" id="shareCase" onchange="clearChat()"> Include incident summary</label>
 <details id="previewCase" hidden><summary>Preview shared details</summary><pre id="caseText"></pre></details>
 <textarea id="question" maxlength="2000" aria-label="Your question" placeholder="Ask about a fix, an error, or anything else…" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();if(!$('#sendChat').disabled)this.form.requestSubmit()}"></textarea>
-<div class="line"><small>Sent to xAI with up to 4 past turns.<br>Use sanitized data. API charges may apply.</small><button class="primary" id="sendChat">Send ↑</button></div>
+<div class="line"><small>Sent to the selected provider with up to 4 past turns.<br>Use sanitized data. API charges may apply.</small><button class="primary" id="sendChat">Send ↑</button></div>
 </form></dialog>
 <script>
 let chatBusy=false,chatTurns=[],chatCase='',chatId=null
@@ -302,7 +302,7 @@ function clearChat(){
  $('#previewCase').hidden=!share
  $('#caseText').textContent=share?chatCase:''
  if(!chatReady){
-  say('To enable Grok, stop Relay, open Manage Keys.pyw on Windows and save an xAI API key. Use Open Relay.pyw to start the dashboard.')
+  say('To enable chat, stop Relay, open Manage Keys.pyw on Windows and save a Groq or xAI API key. Use Open Relay.pyw to start the dashboard.')
   return
  }
  say(share?'I can help you investigate INC-'+chatId+'. Review the summary before sending. I can explain fixes but cannot run them.':'What would you like to know? Incident details stay private unless you include the summary.')
@@ -321,7 +321,7 @@ function askRelay(id=selected){
   }
   chatLock(false)
  }
- $('#chatMode').textContent='INC-'+chatId+' · '+(chatReady?'xAI • Advice only':'Setup required')
+ $('#chatMode').textContent='INC-'+chatId+' · '+(chatReady?chatProvider+' • Advice only':'Setup required')
  d.showModal();if(chatReady)$('#question').focus()
 }
 async function sendChat(event){

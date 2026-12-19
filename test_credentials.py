@@ -36,3 +36,13 @@ with patch.dict(os.environ, {}, clear=True):
     assert second.load() == ['', 'dummy-fallback']
     assert not vault.values
 print('Credential reuse, offline, replacement and removal checks passed')
+
+with patch.dict(os.environ, {'GROQ_API_KEY': 'gsk_dummy'}, clear=True):
+    keys = Credentials(Vault())
+    assert keys.load() == ['', 'gsk_dummy']
+    keys.vault.set_password(keys.service, 'XAI_API_KEY', 'xai-old')
+    assert keys.load()[1] == 'xai-old'
+    keys.remember(['', 'gsk_new'])
+    assert keys.load()[1] == 'gsk_new'
+    keys.forget()
+    assert not keys.vault.values

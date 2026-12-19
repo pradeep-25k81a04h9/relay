@@ -44,14 +44,16 @@ def check(token):
 
 class Credentials:
     service = 'Relay Incident Intelligence'
-    names = ('HINDSIGHT_API_KEY', 'XAI_API_KEY')
+    names = ('HINDSIGHT_API_KEY', 'RELAY_CHAT_KEY')
 
     def __init__(self, vault):
         self.vault = vault
 
     def load(self):
-        return [self.vault.get_password(self.service, name) or os.getenv(name, '').strip()
-                for name in self.names]
+        cloud, chat = (self.vault.get_password(self.service, name) for name in self.names)
+        return [cloud or os.getenv('HINDSIGHT_API_KEY', '').strip(),
+                chat or self.vault.get_password(self.service, 'XAI_API_KEY')
+                or os.getenv('GROQ_API_KEY', '').strip() or os.getenv('XAI_API_KEY', '').strip()]
 
     def resolve(self, values, offline):
         if offline:
@@ -64,7 +66,7 @@ class Credentials:
                 self.vault.set_password(self.service, name, value)
 
     def forget(self):
-        for name in self.names:
+        for name in (*self.names, 'XAI_API_KEY'):
             if self.vault.get_password(self.service, name):
                 self.vault.delete_password(self.service, name)
 
@@ -92,7 +94,7 @@ def start():
     label('Relay   /   Private workspace', 17)
     label('Keys stay in Windows Credential Manager for your account.\nLeave a field blank to keep its saved value.')
     boxes = []
-    for title in ('Hindsight Cloud  •  relay-demo', 'Grok  •  xAI API key'):
+    for title in ('Hindsight Cloud  •  relay-demo', 'AI chat  •  Groq or xAI (Grok)'):
         label(title)
         field = tk.Entry(root, show='*', width=45, font=('Segoe UI', 12))
         field.pack(pady=(0, 8))
@@ -119,13 +121,13 @@ def start():
         nonlocal worker
         try:
             tokens = keys.resolve(values, offline)
-            cloud, grok = tokens
+            cloud, chat = tokens
             if not offline and not any(tokens):
-                return events.put(('error', 'Enter a Cloud or Grok key, or choose Offline.'))
+                return events.put(('error', 'Enter a Cloud or chat key, or choose Offline.'))
             if any(t and (not t.isascii() or not t.isprintable() or ' ' in t) for t in tokens):
                 return events.put(('error', 'Use keys without spaces or line breaks.'))
-            if grok.startswith(('hsk_', 'gsk_')) or cloud.startswith('xai-'):
-                return events.put(('error', 'Check the key fields. Grok needs an xAI key.'))
+            if (chat and not server.provider(chat)) or (cloud and not cloud.startswith('hsk_')):
+                return events.put(('error', 'Use a Hindsight Cloud key above and a Groq or xAI key below.'))
             error = check(cloud) if cloud else ''
             if error:
                 return events.put(('error', error))
@@ -137,7 +139,7 @@ def start():
                 if not offline:
                     keys.remember(values)
                 server.url, server.key, server.bank = CLOUD if cloud else '', cloud, BANK
-                server.checked, server.grok_key = bool(cloud), grok
+                server.checked, server.chat_key = bool(cloud), chat
                 port = listener.getsockname()[1]
                 worker = uvicorn.Server(uvicorn.Config(server.app, host='127.0.0.1', port=port,
                                                        log_config=None, access_log=False))

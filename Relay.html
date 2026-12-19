@@ -58,7 +58,7 @@ let best=a.find(t=>t.ok&&!diff(x,t.y).length)||a.find(t=>t.ok)||a[0],changes=dif
 return {fix:best.fix,changes,failed,blocked,y:best.y}})}
 function detail(id){
 let x=find(id),related=data.filter(y=>x!==y&&(y.problem===x.problem||y.chain.some(s=>x.chain.includes(s)))),cs=candidates(x)
-show('INC-'+id+' · '+x.title,`<div class="row wrap">${tag(x.severity)}${tag(x.status)} ${esc(x.source)} · ${esc(x.chain.join(' → '))}<button class="link push" onclick="create(${id})">Create similar</button></div>
+show('INC-'+id+' · '+x.title,`<div class="row wrap">${tag(x.severity)}${tag(x.status)} ${esc(x.source)} · ${esc(x.chain.join(' → '))}<button class="link push" onclick="create(${id})">Create similar</button><button onclick="askRelay(${id})">✦ Ask Grok</button></div>
 <h3>${esc(x.problem)}</h3><p>${esc(x.condition)} · ${esc([x.note,x.cause].filter(Boolean).join(' · '))}</p>
 <details><summary>Environment and related incidents (${related.length})</summary>${Object.entries(fields).map(([k,t])=>'<p>'+t+' · '+esc(x[k])+'</p>').join('')}${related.map(y=>`<button class="link" onclick="detail(${y.id})">INC-${y.id} · ${esc(y.title)}</button>`).join('')}</details>
 ${memoryPanel(x)}
@@ -182,7 +182,7 @@ function importLogs(){
  show('Analyze logs',`<p>Paste plain text or open a local file. Common secrets are masked during analysis. Remove sensitive data before continuing.</p><div class="line wrap" style="margin:14px 0"><input aria-label="Load text file" type="file" accept=".txt,.log,.json,.csv" onchange="loadLog(this)"><button class="link" onclick="$('#log').value=exampleLog">Use checkout example</button></div><textarea id="log" rows="8" maxlength="100000" placeholder="Paste logs here…"></textarea><div class="line wrap"><small>Local analysis · 100 KB limit</small><button class="primary" onclick="parseLog()">Analyze locally →</button></div><div id="parsed"></div>`)
 }
 async function loadLog(b){let f=b.files[0];if(!f)return;if(f.size>100000){$('#message').textContent='Choose a file under 100 KB.';return}$('#log').value=await f.text();$('#parsed').innerHTML='';$('#message').textContent=''}
-function scrub(t){return t.replace(/(?:hsk_|sk-)[\w-]+|Bearer\s+\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,'[masked]').replace(/(["']?(?:password|token|api[_-]?key|secret|authorization)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,]+)/gi,'$1[masked]')}
+function scrub(t){return t.replace(/(?:hsk_|sk-|xai-|gsk_)[\w-]+|Bearer\s+\S+|[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,'[masked]').replace(/(["']?(?:password|token|api[_-]?key|secret|authorization)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,]+)/gi,'$1[masked]')}
 let draft
 function extractLog(raw){
  let t=scrub(raw),lines=t.split(/\r?\n/).filter(s=>s.trim()),errors=lines.filter(s=>/\b(error|fatal|panic|exception|5\d\d)\b/i.test(s))
@@ -202,7 +202,7 @@ function memoryPanel(x){
  let a=data.filter(y=>y!==x&&matches(x,y)),cs=candidates(x),safe=cs.find(c=>!c.blocked)
  return `<section class="tray"><div class="line wrap"><h3>Memory comparison</h3><span class="tag blue">Local evidence</span></div>
  <div class="pair"><div><small>WITHOUT HISTORY</small><p>${esc(x.condition)}. No previous outcome available to guide a fix.</p></div><div><small>WITH HISTORY · ${a.length} RELATED</small><p>${esc(safe?'Previously successful in matching conditions — '+safe.fix:'No compatible success found. Investigate manually.')}</p></div></div>
- ${remote?`<button class="primary" onclick="reflectIncident(${x.id},this)">Run Hindsight analysis →</button><div class="steps"><span>1 · Retain</span><span>2 · Recall</span><span>3 · Reflect</span></div><small>Sends this case and up to 12 related records to Hindsight. Check data first. Uses Cloud credits.</small>`:'<small>Offline mode · Launch Start-Windows.bat and connect for live Hindsight analysis.</small>'}
+ ${remote?`<button class="primary" onclick="reflectIncident(${x.id},this)">Run Hindsight analysis →</button><div class="steps"><span>1 · Retain</span><span>2 · Recall</span><span>3 · Reflect</span></div><small>Sends this case and up to 12 related records to Hindsight. Check data first. Uses Cloud credits.</small>`:'<small>Offline mode · Launch Open Relay.pyw and connect for live Hindsight analysis.</small>'}
  <div id="advice">${esc(x.analysis||'')}</div></section>`
 }
 async function reflectIncident(id,b){
@@ -249,5 +249,96 @@ function displayLoad(){
 }
 
 go(0)
-if(online)fetch('/config').then(r=>r.json()).then(r=>{remote=r.enabled;if(remote){$('#mode').textContent=r.checked?'Bank verified · relay-demo':'Hindsight configured';if($('#modal').open&&$('#modal h2').textContent.startsWith('INC-'))detail(+$('#modal h2').textContent.split(' ')[0].slice(4))}}).catch(()=>{})
-</script></html>
+let chatReady=false
+if(online)fetch('/config').then(r=>r.json()).then(r=>{chatReady=!!r.chat;remote=r.enabled;if(remote){$('#mode').textContent=r.checked?'Bank verified · relay-demo':'Hindsight configured';if($('#modal').open&&$('#modal h2').textContent.startsWith('INC-'))detail(+$('#modal h2').textContent.split(' ')[0].slice(4))}}).catch(()=>{})
+</script>
+<style>
+#askRelay{position:fixed;right:22px;bottom:20px;background:#c0b5ff;color:#17132e;border:1px solid #dcd5ff;box-shadow:0 6px 28px #0007;border-radius:28px;padding:13px 20px;font-weight:bold;z-index:6}
+#assistant{margin:auto 16px 16px auto;padding:0;width:min(430px,calc(100vw - 32px));max-width:none;background:#101423;color:#eff0ff;border:1px solid #434667;border-radius:20px;box-shadow:0 18px 72px #0009;overflow:hidden}
+#assistant[open]{display:flex;flex-direction:column;height:min(680px,92dvh);max-height:92dvh}
+#assistant::backdrop{background:#03071855}
+#assistant .top,#assistant form{padding:16px;background:#151a2c}
+#assistant .top{border-bottom:1px solid #33384f}
+#assistant .top b{font-size:18px}
+#assistant small,#assistant summary{color:#bbbfd7;font-size:12px}
+#assistant button{padding:8px 12px;min-height:36px}
+#assistant .bubble{white-space:pre-wrap;overflow-wrap:anywhere;background:#20273c;padding:12px 15px;margin:10px 0;border-radius:14px 14px 14px 3px;max-width:94%;line-height:1.55}
+#assistant .mine{background:#463b87;margin-left:auto;border-radius:14px 14px 3px 14px}
+#assistant .error{color:#ffbaa8}
+#turns{padding:8px 16px;overflow:auto;flex:1}
+#assistant textarea{resize:none;padding:12px;min-height:62px;width:100%;margin:8px 0;color:white;background:#0c1020}
+#assistant input{width:auto;accent-color:#b4aaff}
+#assistant summary{cursor:pointer}
+#assistant pre{white-space:pre-wrap;max-height:90px;overflow:auto;font-size:12px}
+#assistant .suggest{display:block;margin:7px 0;color:#c5baff;text-align:left}
+#assistant button:disabled{opacity:.5}
+</style>
+<button id="askRelay" onclick="askRelay()">✦ Ask Grok</button>
+<dialog id="assistant" aria-label="Ask Grok">
+<div class="top line"><div><b>✦ Ask Grok</b><br><small id="chatMode"></small></div><div class="row"><button id="resetChat" onclick="clearChat()">Clear</button><button aria-label="Close chat" onclick="$('#assistant').close()">✕</button></div></div>
+<div id="turns" role="log" aria-live="polite"></div>
+<form onsubmit="sendChat(event)">
+<label class="row"><input type="checkbox" id="shareCase" onchange="clearChat()"> Include incident summary</label>
+<details id="previewCase" hidden><summary>Preview shared details</summary><pre id="caseText"></pre></details>
+<textarea id="question" maxlength="2000" aria-label="Your question" placeholder="Ask about a fix, an error, or anything else…" onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();if(!$('#sendChat').disabled)this.form.requestSubmit()}"></textarea>
+<div class="line"><small>Sent to xAI with up to 4 past turns.<br>Use sanitized data. API charges may apply.</small><button class="primary" id="sendChat">Send ↑</button></div>
+</form></dialog>
+<script>
+let chatBusy=false,chatTurns=[],chatCase='',chatId=null
+function say(text,kind=''){
+ const line=document.createElement('div')
+ line.className='bubble '+kind;line.textContent=text
+ $('#turns').append(line);line.scrollIntoView({block:'nearest'})
+ return line
+}
+function chatLock(busy){
+ chatBusy=busy
+ for(const id of ['resetChat','shareCase','question','sendChat']) $('#'+id).disabled=busy||!chatReady
+}
+function clearChat(){
+ if(chatBusy)return
+ chatTurns=[];$('#turns').replaceChildren();$('#question').value=''
+ const share=$('#shareCase').checked
+ $('#previewCase').hidden=!share
+ $('#caseText').textContent=share?chatCase:''
+ if(!chatReady){
+  say('To enable Grok, stop Relay, open Manage Keys.pyw on Windows and save an xAI API key. Use Open Relay.pyw to start the dashboard.')
+  return
+ }
+ say(share?'I can help you investigate INC-'+chatId+'. Review the summary before sending. I can explain fixes but cannot run them.':'What would you like to know? Incident details stay private unless you include the summary.')
+ for(const q of share?['Why are fixes blocked?','What should I check first?']:['How does Relay compare fixes?','What is a connection pool?']){
+  const b=document.createElement('button');b.className='suggest';b.textContent=q
+  b.onclick=()=>{$('#question').value=q;$('#question').focus()};$('#turns').append(b)
+ }
+}
+function askRelay(id=selected){
+ const d=$('#assistant'),x=find(id)
+ if(!chatBusy){
+  const summary=scrub(JSON.stringify({id:x.id,service:x.service,problem:x.problem,status:x.status,chain:x.chain,version:x.version,condition:x.condition,fixes:candidates(x).map(c=>({fix:c.fix,blocked:c.blocked,differences:c.changes,failures:c.failed.length}))},null,2)).slice(0,4000)
+  if(chatCase!==summary||!chatTurns.length){
+   if(chatCase!==summary)$('#shareCase').checked=false
+   chatCase=summary;chatId=id;clearChat()
+  }
+  chatLock(false)
+ }
+ $('#chatMode').textContent='INC-'+chatId+' · '+(chatReady?'xAI • Advice only':'Setup required')
+ d.showModal();if(chatReady)$('#question').focus()
+}
+async function sendChat(event){
+ event.preventDefault()
+ const q=$('#question').value.trim()
+ if(!q||chatBusy||!chatReady)return
+ if(scrub(q)!==q){say('Remove credentials or personal details from the question before sending.','error');return}
+ chatLock(true);$('#question').value=''
+ $('#turns').querySelectorAll('button').forEach(b=>b.remove())
+ say(q,'mine');const pending=say('Thinking…')
+ try{
+  const r=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,context:$('#shareCase').checked?chatCase:'',history:chatTurns.slice(-4)})})
+  const result=await r.json()
+  if(!r.ok||!result.answer)throw Error(typeof result.detail==='string'?result.detail:'Try a shorter question.')
+  pending.textContent=result.answer;chatTurns.push({question:q,answer:result.answer})
+ }catch(e){pending.classList.add('error');pending.textContent=e.message;$('#question').value=q}
+ finally{chatLock(false);$('#turns').scrollTop=$('#turns').scrollHeight;$('#question').focus()}
+}
+</script>
+</html>

@@ -1,4 +1,4 @@
-# Relay 2.0
+# Relay 2.1
 
 **Would you reuse last week’s fix for today’s checkout outage?** Relay helps an engineer answer that question by comparing incident history, checking what changed and showing which fixes already failed. Hindsight Cloud can retrieve related evidence and suggest what to investigate next.
 
@@ -8,15 +8,26 @@
 
 ## Quick start
 
-[Download the source ZIP](https://github.com/pradeep-25k81a04h9/relay/archive/refs/heads/main.zip) and extract it, or clone this repository.
+[Download Relay 2.1 for Windows (source ZIP)](https://github.com/pradeep-25k81a04h9/relay/archive/refs/heads/main.zip) and extract it, or clone this repository.
 
 | Mode | How to start | What you can try |
 | --- | --- | --- |
 | Offline | Open `Relay.html` in Chrome or Edge. No installation or key needed. | Sample incidents, log analysis, service map, local safety checks, recovery simulation and report export |
-| Hindsight Cloud on Windows | Install Python 3.11+ with pip and Tkinter. Run `Start-Windows.bat` and enter a private Cloud key in the masked prompt. Choose **Connect**. | All local features plus live Retain, Recall and Reflect requests |
+| Windows with Grok and Hindsight | Install Python 3.11+ with pip and Tkinter. Double-click **Open Relay.pyw** and choose **Save & open** after entering your keys once. | Incident analysis and read-only chat |
 | Other platforms | Follow the [manual setup](#manual-setup) below. | Local FastAPI server with optional Hindsight access |
 
-The Windows launcher installs dependencies on the first run, checks access to the `relay-demo` bank and opens the browser. It tries to create a missing bank if your account allows it. The launcher keeps the key in memory. Close the terminal to stop the server.
+### Windows setup
+
+1. Extract all files to a writable folder. Double-click **Open Relay.pyw**. Windows must associate .pyw files with Python (windowed). The first run installs dependencies in .venv and requires internet.
+2. Enter a fresh Hindsight Cloud key for relay-demo and an xAI API key for Grok. Either can be left empty for single-service use. Click **Save & open**. Hindsight bank access is checked on startup, with creation attempted on a missing bank if permitted. Grok access is tested by your first question.
+3. Next time, double-click **Open Relay.pyw**. It reads saved keys from Windows Credential Manager for your Windows user. No terminal or repeated key entry is required. Keep the minimized Relay window running while using the browser. Restore it to reopen the dashboard or stop the server.
+4. Stop Relay and double-click **Manage Keys.pyw** to replace or forget keys. Blank entries retain previous values. Forget removes both local credentials. It does not revoke provider keys or clear environment variables. Never distribute keys or your installed folder. Share the clean ZIP. Other Windows accounts need their own setup.
+
+### Ask Grok
+
+Click **Ask Grok** on the dashboard or inside an incident. For general questions, keep the summary off. To ask about a case, enable **Include incident summary** and expand the preview. Try “Why are these fixes blocked?” Changing context clears the conversation. Questions and up to four recent exchanges go to xAI. Only the optional summary includes selected incident fields and local fix comparisons. Raw logs and Hindsight responses are excluded from automatic chat context. Only send sanitized examples. Cloud calls may incur charges. Chat cannot approve or run fixes.
+
+The **Run Hindsight analysis** button separately invokes Retain, Recall and Reflect. The tool remains a local demo. Other local processes can reach its loopback endpoints. Run on a trusted personal computer and stop after use.
 
 ## Try the checkout incident
 
@@ -73,12 +84,14 @@ From the repository root, activate a Python 3.11+ virtual environment and instal
 python -m pip install -r requirements.txt
 ```
 
-Run `python launch.py` for the interactive Cloud prompt or offline option. Alternatively, configure these process environment variables before starting Uvicorn directly.
+For manual startup on any platform, configure these process environment variables before starting Uvicorn directly.
 
 | Variable | Value |
 | --- | --- |
 | `HINDSIGHT_API_URL` | `https://api.hindsight.ai` for Cloud. Leave unset to disable remote memory. |
 | `HINDSIGHT_API_KEY` | Your private Hindsight Cloud key with access to the selected bank. |
+| `XAI_API_KEY` | Optional Grok inference key. |
+| `XAI_MODEL` | Optional model override, default grok-4.7. |
 | `HINDSIGHT_BANK` | Defaults to `relay-demo`. Choose a separate bank for independent datasets. |
 
 ```sh
@@ -89,15 +102,18 @@ Open [Relay on localhost](http://127.0.0.1:8000). Direct Uvicorn startup checks 
 
 ## Tests
 
-Run these commands in the repository root with the Python dependencies installed. The last check requires Node.js 18+.
+Run these commands in the repository root with the Python dependencies installed. The last two checks require Node.js 18+.
 
 ```sh
 python test_connection.py
+python test_credentials.py
 python test_server.py
+python test_chat.py
 node test-ui.cjs
+node test-chat.cjs
 ```
 
-These checks cover connection handling, API requests, approval rules, log parsing, map generation, capacity calculations and rollback. They use mocked Cloud responses. Use the live walkthrough above to verify a real bank.
+These checks cover credential reuse with a mock vault, connection handling, API requests, approval rules, log parsing, map generation, capacity calculations and rollback. They use mocked Cloud responses. Use the live walkthrough above to verify a real bank.
 
 ## Data and limitations
 

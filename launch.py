@@ -1,9 +1,8 @@
-"""Start Relay on loopback. Cloud secrets stay in this Python process."""
-import getpass
+"""Start Relay on loopback. Read API credentials from the Windows user vault."""
 import os
+import sys
 import socket
 import threading
-import time
 import webbrowser
 
 import httpx
@@ -14,7 +13,7 @@ BANK = 'relay-demo'
 
 
 def check(token):
-    if not token.isascii() or any(c.isspace() for c in token):
+    if not token or not token.isascii() or any(c.isspace() for c in token):
         return 'Paste only your Cloud API key, without spaces.'
     try:
         with httpx.Client(headers={'Authorization': 'Bearer ' + token}, timeout=12) as client:
@@ -43,77 +42,166 @@ def check(token):
         return 'Cannot reach Hindsight Cloud. Check internet access or use the offline demo.'
 
 
-def prompt():
-    try:
-        import tkinter as tk
-        root = tk.Tk()
-    except Exception:
-        while True:
-            token = getpass.getpass('Cloud API key (hidden), or Enter for offline demo: ').strip()
-            error = check(token) if token else ''
-            if not error:
-                return token
-            print(error)
-    root.title('Relay 2.0 | Incident intelligence')
-    root.resizable(False, False)
-    frame = tk.Frame(root, padx=25, pady=20)
-    frame.pack()
-    tk.Label(frame, text='Connect Hindsight Cloud', font=('Segoe UI', 16, 'bold')).pack(anchor='w')
-    tk.Label(frame, text='Paste a Cloud key below. It stays in memory until you close Relay.').pack(anchor='w')
-    entry = tk.Entry(frame, show='*', width=54, font=('Consolas', 11))
-    entry.pack(pady=12)
-    entry.focus_set()
-    msg = tk.StringVar(value='Connect checks access and creates relay-demo if missing.')
-    tk.Label(frame, textvariable=msg, wraplength=420, fg='#00675f').pack()
-    result = []
-    def connect(event=None):
-        token = entry.get().strip()
-        if not token:
-            msg.set('Paste a Cloud key or choose Offline demo.')
-            return
-        msg.set('Checking relay-demo on api.hindsight.ai ...')
-        root.update_idletasks()
-        error = check(token)
-        if error:
-            msg.set(error)
-            return
-        result.append(token)
-        root.destroy()
-    def offline():
-        result.append('')
-        root.destroy()
-    root.bind('<Return>', connect)
-    tk.Button(frame, text='Connect', command=connect, bg='#00796f', fg='white', width=18).pack(side='right', pady=12)
-    tk.Button(frame, text='Offline demo', command=offline, width=18).pack(side='left', pady=12)
-    root.mainloop()
-    return result[0] if result else None
+class Credentials:
+    service = 'Relay Incident Intelligence'
+    names = ('HINDSIGHT_API_KEY', 'XAI_API_KEY')
+
+    def __init__(self, vault):
+        self.vault = vault
+
+    def load(self):
+        return [self.vault.get_password(self.service, name) or os.getenv(name, '').strip()
+                for name in self.names]
+
+    def resolve(self, values, offline):
+        if offline:
+            return ['', '']
+        return [value or saved for value, saved in zip(values, self.load())]
+
+    def remember(self, values):
+        for name, value in zip(self.names, values):
+            if value:
+                self.vault.set_password(self.service, name, value)
+
+    def forget(self):
+        for name in self.names:
+            if self.vault.get_password(self.service, name):
+                self.vault.delete_password(self.service, name)
 
 
 def start():
+    import tkinter as tk
+    from tkinter import messagebox
+    from queue import SimpleQueue
     import server
-    with socket.socket() as listener:
-        try:
-            listener.bind(('127.0.0.1', 8000))
-        except OSError:
-            listener.bind(('127.0.0.1', 0))
-        port = listener.getsockname()[1]
-        token = prompt()
-        if token is None:
+    from keyring.backends.Windows import WinVaultKeyring
+
+    vault = WinVaultKeyring()
+    keys = Credentials(vault)
+    root = tk.Tk()
+    root.title('Relay  •  Connections')
+    root.configure(bg='#101427', padx=26, pady=22)
+    root.resizable(False, False)
+
+    def label(text, size=10):
+        item = tk.Label(root, text=text, fg='#dedafa', bg='#101427', font=('Segoe UI', size),
+                        justify='left', wraplength=420)
+        item.pack(anchor='w', pady=4)
+        return item
+
+    label('Relay   /   Private workspace', 17)
+    label('Keys stay in Windows Credential Manager for your account.\nLeave a field blank to keep its saved value.')
+    boxes = []
+    for title in ('Hindsight Cloud  •  relay-demo', 'Grok  •  xAI API key'):
+        label(title)
+        field = tk.Entry(root, show='*', width=45, font=('Segoe UI', 12))
+        field.pack(pady=(0, 8))
+        boxes.append(field)
+    status = label('Enter one or both keys once, or open the offline demo.')
+    controls = tk.Frame(root, bg='#101427')
+    controls.pack(fill='x', pady=10)
+    events = SimpleQueue()
+    worker = None
+    address = None
+
+    def forget():
+        if not messagebox.askyesno('Forget keys', 'Remove both saved Relay credentials from this Windows account?'):
             return
-        server.url = CLOUD if token else ''
-        server.key = token
-        server.bank = BANK
-        server.checked = bool(token)
-        app = uvicorn.Server(uvicorn.Config(server.app, host='127.0.0.1', port=port))
-        def open_browser():
-            for _ in range(200):
-                if app.started:
-                    webbrowser.open(f'http://127.0.0.1:{port}')
-                    return
-                time.sleep(.1)
-        threading.Thread(target=open_browser, daemon=True).start()
-        app.run(sockets=[listener])
+        try:
+            keys.forget()
+            for box in boxes:
+                box.delete(0, 'end')
+            status.config(text='Saved keys removed. Environment settings are unchanged.')
+        except Exception:
+            status.config(text='Check Windows Credential Manager to remove the keys.')
+
+    def work(values, offline):
+        nonlocal worker
+        try:
+            tokens = keys.resolve(values, offline)
+            cloud, grok = tokens
+            if not offline and not any(tokens):
+                return events.put(('error', 'Enter a Cloud or Grok key, or choose Offline.'))
+            if any(t and (not t.isascii() or not t.isprintable() or ' ' in t) for t in tokens):
+                return events.put(('error', 'Use keys without spaces or line breaks.'))
+            if grok.startswith(('hsk_', 'gsk_')) or cloud.startswith('xai-'):
+                return events.put(('error', 'Check the key fields. Grok needs an xAI key.'))
+            error = check(cloud) if cloud else ''
+            if error:
+                return events.put(('error', error))
+            with socket.socket() as listener:
+                try:
+                    listener.bind(('127.0.0.1', 8000))
+                except OSError:
+                    listener.bind(('127.0.0.1', 0))
+                if not offline:
+                    keys.remember(values)
+                server.url, server.key, server.bank = CLOUD if cloud else '', cloud, BANK
+                server.checked, server.grok_key = bool(cloud), grok
+                port = listener.getsockname()[1]
+                worker = uvicorn.Server(uvicorn.Config(server.app, host='127.0.0.1', port=port,
+                                                       log_config=None, access_log=False))
+                events.put(('starting', f'http://127.0.0.1:{port}'))
+                worker.run(sockets=[listener])
+                events.put(('stopped', ''))
+        except BaseException:
+            events.put(('error', 'Could not start Relay. Check Windows credentials and the installed dependencies.'))
+
+    def poll():
+        nonlocal address
+        while not events.empty():
+            event, value = events.get()
+            if event == 'error':
+                for b in controls.winfo_children():
+                    b.config(state='normal')
+                status.config(text=value)
+                return
+            if event == 'stopped':
+                root.destroy()
+                return
+            address = value
+        if address and worker.started:
+            for box in boxes:
+                box.delete(0, 'end')
+                box.config(state='disabled')
+            status.config(text=address + '\nRunning locally. Stop Relay before changing keys.')
+            for b in controls.winfo_children():
+                b.destroy()
+            tk.Button(controls, text='Open dashboard', command=lambda: webbrowser.open(address)).pack(side='left')
+            tk.Button(controls, text='Stop Relay', command=stop).pack(side='right')
+            webbrowser.open(address)
+            root.iconify()
+            return
+        root.after(100, poll)
+
+    def stop():
+        if worker:
+            worker.should_exit = True
+        root.destroy()
+
+    def connect(offline=False):
+        for b in controls.winfo_children():
+            b.config(state='disabled')
+        status.config(text='Starting Relay…')
+        threading.Thread(target=work, args=([box.get().strip() for box in boxes], offline), daemon=True).start()
+        root.after(100, poll)
+
+    root.protocol('WM_DELETE_WINDOW', stop)
+    for caption, command in [('Save & open', connect), ('Offline', lambda: connect(True)), ('Forget keys', forget)]:
+        tk.Button(controls, text=caption, command=command, padx=9).pack(side='left', padx=4)
+    try:
+        if any(keys.load()):
+            status.config(text='Saved keys found. Use Save & open to keep or replace them.')
+            if '--settings' not in sys.argv:
+                root.after_idle(connect)
+    except Exception:
+        status.config(text='Windows Credential Manager unavailable. Offline mode is available.')
+    root.mainloop()
 
 
 if __name__ == '__main__':
-    start()
+    try:
+        start()
+    except Exception:
+        from tkinter import messagebox
+        messagebox.showerror('Relay', 'Could not start. Extract the complete ZIP and use Open Relay.pyw.')

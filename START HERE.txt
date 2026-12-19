@@ -1,0 +1,16 @@
+RELAY 2.1   |   Windows
+
+1. Extract the entire ZIP. Keep the files together.
+2. Double-click Open Relay.pyw. Use Windows Python 3.11+ with pip and Tkinter.
+   Allow the first dependency installation to finish.
+3. Enter fresh Hindsight Cloud and xAI keys in the private window once.
+   Click Save & open. Each service needs its own key, internet and credits.
+4. Click Ask Grok. Turn on Include incident summary to ask about INC-1042.
+   Try "Which fixes are blocked and what should I check first?"
+5. For Hindsight, click Investigate then Run Hindsight analysis.
+
+Next time just double-click Open Relay.pyw.
+To stop, restore the minimized Relay window and click Stop Relay.
+To replace or forget credentials, stop first and open Manage Keys.pyw.
+Opening Relay.html directly runs only the offline demo.
+Never share keys, screenshots of credentials, or real customer data.
